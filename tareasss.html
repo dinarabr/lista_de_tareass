@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Tareas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #b3e6cc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    h2 {
+      color: #333;
+    }
+    #usuarioNombre {
+      color: #007bff;
+    }
+    .tarea-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      width: 320px;
+      text-align: center;
+    }
+    input[type="text"] {
+      width: 80%;
+      padding: 8px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+      text-align: left;
+    }
+    li {
+      background-color: #f1f1f1;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .texto-tachado {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .eliminar {
+      background-color: red;
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Bienvenido <span id="usuarioNombre"></span></h2>
+
+  <div class="tarea-box">
+    <input type="text" id="nuevaTarea" placeholder="Escribí una tarea...">
+    <button onclick="agregarTarea()">Agregar</button>
+    <ul id="listaTareas"></ul>
+  </div>
+
+  <button style="margin-top:20px" onclick="cerrarSesion()">Cerrar sesión</button>
+
+  <script>
+    const usuario = localStorage.getItem("usuario");
+    if (!usuario) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("usuarioNombre").textContent = usuario;
+    }
+
+    // Cargar tareas guardadas
+    let tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+
+    function mostrarTareas() {
+      const lista = document.getElementById("listaTareas");
+      lista.innerHTML = "";
+      tareas.forEach((tarea, i) => {
+        const li = document.createElement("li");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = tarea.completada;
+        checkbox.onchange = () => toggleTarea(i);
+
+        const texto = document.createElement("span");
+        texto.textContent = tarea.texto;
+        if (tarea.completada) {
+          texto.classList.add("texto-tachado");
+        }
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.textContent = "X";
+        btnEliminar.className = "eliminar";
+        btnEliminar.onclick = () => borrarTarea(i);
+
+        li.appendChild(checkbox);
+        li.appendChild(texto);
+        li.appendChild(btnEliminar);
+        lista.appendChild(li);
+      });
+    }
+
+    function agregarTarea() {
+      const input = document.getElementById("nuevaTarea");
+      const texto = input.value.trim();
+      if (texto) {
+        tareas.push({ texto: texto, completada: false });
+        localStorage.setItem("tareas", JSON.stringify(tareas));
+        input.value = "";
+        mostrarTareas();
+      }
+    }
+
+    function toggleTarea(i) {
+      tareas[i].completada = !tareas[i].completada;
+      localStorage.setItem("tareas", JSON.stringify(tareas));
+      mostrarTareas();
+    }
+
+    function borrarTarea(i) {
+      tareas.splice(i, 1);
+      localStorage.setItem("tareas", JSON.stringify(tareas));
+      mostrarTareas();
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("contraseña");
+      window.location.href = "index.html";
+    }
+
+    mostrarTareas();
+  </script>
+
+</body>
+</html>
